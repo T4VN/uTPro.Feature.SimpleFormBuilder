@@ -1,8 +1,8 @@
-﻿> **Rendered documentation:** [docs.utpro.dev](https://docs.utpro.dev/uTPro.Feature.SimpleFormBuilder/) is the canonical, always-current home of this page.
+> **Rendered documentation:** [docs.utpro.dev](https://docs.utpro.dev/uTPro.Feature.SimpleFormBuilder/) is the canonical, always-current home of this page.
 
 # Reference
 
-[â† Back to README](../README.md)
+[← Back to README](../README.md)
 
 ## Static Assets
 
@@ -21,7 +21,11 @@ All settings are optional - the package ships with safe defaults. Options live u
 | `uTPro:Feature:Form:RateLimit` | `PermitLimit` | `5` | Max submissions per window per IP + form |
 | `uTPro:Feature:Form:RateLimit` | `WindowSeconds` | `60` | Fixed-window length in seconds |
 | `uTPro:Feature:Form` | `FileUploadsPath` | `""` (`umbraco/Data/uTProSimpleFormUploads`) | Folder for uploaded files outside `wwwroot` (absolute, or relative to content root) |
-| `uTPro:Feature:Form` | `MaxExportEntries` | `10000` | Maximum number of entries materialised in a single ZIP export (`<= 0` falls back to default) |
+| `uTPro:Feature:Form` | `MaxExportEntries` | `10000` | Maximum number of entries materialised in a single CSV/ZIP export (`<= 0` falls back to default) |
+
+### Email notifications
+
+When a form sets **Email To** (comma- or semicolon-separated addresses) and **Email Subject**, successful submissions send an HTML summary email via Umbraco's configured `IEmailSender` (SMTP). Sensitive/password fields are masked as `*****`, file fields show their filename only, and if SMTP is not configured on the host the notification is logged and skipped without failing the submission.
 
 See [Security & Permissions -> Rate limiting](security.md#rate-limiting--anti-spam-v230) for details and reverse-proxy notes.
 
@@ -34,8 +38,8 @@ the app content root under:
 umbraco/Data/uTProSimpleFormUploads/{formAlias}/{yyyyMM}/{guid}{ext}
 ```
 
-The root folder is configurable via `uTPro:Feature:Form:FileUploadsPath` (`v2.3.1+`) â€” absolute,
-or relative to the content root â€” so multi-app deployments can share one folder. See
+The root folder is configurable via `uTPro:Feature:Form:FileUploadsPath` (`v2.3.1+`) — absolute,
+or relative to the content root — so multi-app deployments can share one folder. See
 [Security & Permissions](security.md#storage-location-v231) for details.
 
 This folder is never served statically. Files are only retrievable via the authenticated
@@ -46,7 +50,7 @@ or form is deleted. See [Security & Permissions](security.md) for the full model
 
 Created automatically on first startup.
 
-**`uTProSimpleForm`** â€” form definitions
+**`uTProSimpleForm`** — form definitions
 
 | Column | Type | Purpose |
 |---|---|---|
@@ -54,7 +58,7 @@ Created automatically on first startup.
 | Name | nvarchar(255) | Display name |
 | Alias | nvarchar(255) | Unique identifier used in code |
 | FieldsJson | ntext | Legacy storage (empty for new forms) |
-| GroupsJson | ntext | Groups â†’ Columns â†’ Fields as JSON |
+| GroupsJson | ntext | Groups → Columns → Fields as JSON |
 | SuccessMessage | nvarchar(1000) | Shown after a successful submission |
 | RedirectUrl | nvarchar(500) | Optional redirect after submission |
 | EmailTo | nvarchar(500) | Notification recipient |

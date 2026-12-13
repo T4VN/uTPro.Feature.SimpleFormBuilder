@@ -30,7 +30,8 @@ Database-agnostic: runs on **SQL Server**, **SQLite** and **PostgreSQL** (`v2.0.
 - **Sensitive fields encrypted at rest** (ASP.NET Data Protection), masked in the UI
 - **Secret field attributes redacted** from public output — secrets such as a Cloudflare Turnstile `secretKey` are stripped from the public render API and the backoffice list/get responses, so only public attributes (e.g. `siteKey`) are exposed
 - **File uploads** stored outside `wwwroot`, served only via an authenticated download endpoint (`v2.1.0+`); storage location configurable via `uTPro:Feature:Form:FileUploadsPath` for shared/load-balanced deployments (`v2.3.1+`). File-upload fields without an explicit `accept` list fall back to a safe deny-list (executable/script/svg/html extensions rejected) and a default max size
-- Entry storage with search, date-range filters, paging, and export as **CSV** (data only) or **ZIP** (per-entry folders with data + uploaded files); CSV and ZIP exports **neutralize spreadsheet formula-injection** (cells starting with `=`, `+`, `-`, `@`, tab or CR are quoted as text)
+- Entry storage with search, date-range filters, paging, and server-side export of all matching entries as **CSV** (data only) or **ZIP** (per-entry folders with data + uploaded files); CSV and ZIP exports **neutralize spreadsheet formula-injection** (cells starting with `=`, `+`, `-`, `@`, tab or CR are quoted as text)
+- **Email notifications** (`v17.5.4+` / `v18.5.4+`) - send HTML submission summaries via Umbraco's configured `IEmailSender` (SMTP) when `EmailTo` / `EmailSubject` are set; sensitive/password fields are masked (`*****`) and missing SMTP is logged and skipped without failing the submission
 - **Consistent entry counts** (`v5.1.0+`) — the entries toolbar badge always reports the form's all-time count (matching the edit screen) while the table honours the active search/date filters; a new **All time** quick-range option lists every submission in one click. The entries APIs return `totalAll` alongside `total`
 - **Form Picker** property editor (+ ready-made data type) to choose a form from content, with server-side publish validation
 - Public REST APIs for submit / render / entries (opt-in per form)
@@ -55,7 +56,7 @@ Open any field's **Field Settings** dialog and scroll to the new **Conditions** 
 
 When the referenced field has predefined options (Dropdown, Radio, Checkbox), the value picker renders as a **dropdown** populated with those options — no manual typing needed.
 
-**Runtime behaviour:** conditions are evaluated client-side in real time as the user fills in the form. Fields hidden by conditions are excluded from validation and are not submitted. No database migration is required — conditions are stored inside the existing JSON column.
+**Runtime behaviour:** conditions are evaluated client-side in real time (including chained conditions and form reset) and enforced server-side on submission. Fields hidden by conditions are excluded from required validation and are not stored. No database migration is required - conditions are stored inside the existing JSON column.
 
 ---
 
@@ -84,7 +85,7 @@ On first run it creates its tables and seeds a sample **Contact Us** form. Grant
 Most settings are managed in the backoffice, but a few live under `uTPro:Feature:Form` in `appsettings.json`:
 
 - **`FileUploadsPath`** (string, optional): folder for stored upload files, kept outside `wwwroot`. A relative path resolves under `ContentRoot`; leaving it empty falls back to `<ContentRoot>/umbraco/Data/uTProSimpleFormUploads`. Point it at shared storage for load-balanced / multi-node deployments.
-- **`MaxExportEntries`** (int, default `10000`): caps how many entries a single ZIP export materialises, bounding memory use. Values `<= 0` fall back to the default.
+- **`MaxExportEntries`** (int, default `10000`): caps how many entries a single CSV or ZIP export materialises, bounding memory use. Values `<= 0` fall back to the default.
 
 ```json
 {

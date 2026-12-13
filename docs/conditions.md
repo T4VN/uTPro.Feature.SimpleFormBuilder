@@ -45,15 +45,12 @@ When the referenced field has predefined options (Dropdown, Radio, or Checkbox f
 
 ---
 
-## Runtime behaviour (Frontend)
+## Runtime behaviour (Frontend & Server)
 
-Conditions are evaluated **client-side** in real time:
+Conditions are evaluated **both client-side and server-side**:
 
-- The form emits a `data-conditions` attribute (JSON) on each conditional field wrapper.
-- The bundled `simple-form.js` listens for `change` and `input` events on referenced fields and re-evaluates all conditions immediately.
-- Hidden fields are set to `display: none` and marked with `data-cond-disabled`, which causes them to be:
-  - **Skipped during validation** — a required field that is currently hidden will not block submission.
-  - **Excluded from the submitted data** — the value is not sent to the server.
+- **Frontend:** The form emits a `data-conditions` attribute (JSON) on each conditional field wrapper. `simple-form.js` listens for `change`, `input`, and `reset` events and re-evaluates conditions immediately. Hidden fields are set to `display: none` and marked with `data-cond-disabled` so they are skipped during validation and excluded from the submitted data.
+- **Server-side:** On submission, the server re-evaluates `Conditions` against the submitted values so fields hidden by conditions are excluded from required validation and not persisted.
 
 ### Initial state
 
