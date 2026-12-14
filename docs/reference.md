@@ -69,6 +69,22 @@ Created automatically on first startup.
 | EnableRenderApi | bit | Allow the public render API |
 | EnableEntriesApi | bit | Allow the public entries API |
 | ShowInPicker | bit | Whether the form appears in the Form Picker data type (default true) |
+| FolderId | int | Optional parent folder ID |
+| IsDeleted | bit | Soft-deleted (Recycle Bin) flag |
+| DeletedUtc | datetime | Timestamp moved to Recycle Bin |
+| DeletedBy | nvarchar(255) | User who moved item to Recycle Bin |
+| CreatedUtc / UpdatedUtc | datetime | Timestamps |
+
+**`uTProSimpleFormFolder`** — nested form folders
+
+| Column | Type | Purpose |
+|---|---|---|
+| id | int (PK) | Auto-increment |
+| Name | nvarchar(255) | Folder display name |
+| ParentId | int | Optional parent folder ID |
+| SortOrder | int | Display sort order |
+| IsDeleted | bit | Soft-deleted (Recycle Bin) flag |
+| DeletedUtc / DeletedBy | datetime / nvarchar | Recycle Bin metadata |
 | CreatedUtc / UpdatedUtc | datetime | Timestamps |
 
 **`uTProSimpleFormEntry`** - submissions
@@ -101,12 +117,13 @@ Created automatically on first startup.
 
 ## Migration Note
 
-Migrations run automatically on startup via Umbraco's migration system (`AsyncMigrationBase`, compatible with Umbraco 17-18). The plan has four steps:
+Migrations run automatically on startup via Umbraco's migration system (`AsyncMigrationBase`, compatible with Umbraco 17-18). The plan has five steps:
 
 1. `utprosimpleform-init` - creates the `uTProSimpleForm` / `uTProSimpleFormEntry` tables and seeds the sample **Contact Us** form.
 2. `utprosimpleform-showinpicker` - ensures the `ShowInPicker` column exists (idempotent; only does work on databases created before that column).
 3. `utprosimpleform-securityroles` - legacy security-role migration step (retained as a no-op for upgrade continuity; superseded by `utprosimpleform-security`).
 4. `utprosimpleform-security` - creates the `uTProSimpleFormSecurity` table for Group Security and User Security records.
+5. `utprosimpleform-folders-trash` - creates `uTProSimpleFormFolder` and adds `FolderId`, `IsDeleted`, `DeletedUtc`, `DeletedBy` to `uTProSimpleForm`.
 
 On startup the package also ensures a **uTPro Form Picker** data type exists (created once if missing).
 

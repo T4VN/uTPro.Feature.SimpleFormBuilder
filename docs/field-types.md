@@ -36,12 +36,14 @@ Types without a dedicated partial fall back to `_Default.cshtml`, which renders 
 
 ### File upload field (`v2.1.0+`)
 
-The `file` type renders a file input with two optional settings in the field editor:
+The `file` type renders a file input with four optional settings in the field editor:
 
 | Setting | Attribute | Effect |
 |---|---|---|
-| **Accept** | `accept` | Comma-separated allowed extensions (e.g. `.pdf,.jpg`). Enforced client-side and server-side. |
-| **Max MB** | `maxSize` | Maximum file size in megabytes. Enforced client-side and server-side. |
+| **Accept** | `accept` | Comma-separated allowed extensions and/or MIME wildcards (e.g. `.pdf,.jpg,image/*,application/pdf`). Enforced client-side and server-side with magic-byte content verification and a dangerous-extension deny-list. |
+| **Max MB** | `maxSize` | Maximum size per file in megabytes. Enforced client-side and server-side. |
+| **Max Files** | `maxFiles` | Maximum number of files per submission when multiple files are enabled (default `5`). |
+| **Allow multiple files** | `multiple` | Allows selecting and uploading multiple files on a single field (`v17.6.0+`). |
 
 Uploaded files are sent together with the submission in a single request and are only persisted once the entry validates and is stored — they are saved **outside `wwwroot`** and never served statically. In the backoffice entries list/detail the field shows a download button; the file streams through an authenticated endpoint. If the file field is also marked **Sensitive Data**, it is masked and blocked from download for users without the Sensitive Data permission. See [Public APIs](public-apis.md) and [Security & Permissions](security.md) for details.
 
@@ -119,6 +121,8 @@ Read the value back in your partial via `FieldHelper`:
 ```razor
 @{ var max = h.Attr("max", "5"); }
 ```
+
+> Secret attribute keys (such as `secretKey`, `apiKey`, `token`, and `password`) are redacted in API responses and automatically preserved when saving other changes to the form.
 
 > Values are stored per field, so each form can configure the same custom type differently.
 > Leave the standard **Default Value** / **Placeholder** boxes for their usual meaning and keep

@@ -17,8 +17,9 @@ On first run, uTPro Form automatically creates its database tables and seeds a s
 | Umbraco | .NET | Package target |
 |---|---|---|
 | 17 & 18 | .NET 10 | `net10.0` |
+| 19 | .NET 11 | `net11.0` |
 
-The package targets `net10.0` for Umbraco 17 and 18.
+The package ships a dedicated version line per Umbraco major (`17.x`, `18.x`, `19.x`).
 
 ## Where It Lives in the Backoffice
 
@@ -30,13 +31,13 @@ The section uses a familiar two-pane layout:
 
 ![Forms list](../Image/Screenshots/form-list.png)
 
-- **Left panel (Forms tree)** — lists all forms. A **+** button creates a new form, and a **⋯ (Options)** menu offers:
-  - **Reload** — refresh the list
-  - **Create** — new form
-  - **Import** — create a form from an exported JSON file
-
-  Each form row also has a **⋯** menu (Edit / Entries / Export / Delete).
-- **Main area** — a **Create** button, an **Import** button, a **filter** box, and the forms table (Name, Alias, Fields, Status, Actions). Selecting a form opens it; users without edit rights jump straight to its **Entries**.
+- **Left panel (Forms tree)** - lists all forms and nested folders:
+  - **+** next to `Forms` opens **New Form** and **New Folder...**.
+  - **⋯ (Options)** next to `Forms` offers **Reload** and **Import** (create a form from an exported JSON file).
+  - Hovering any **folder** reveals **⋯** (**New Form**, **New Subfolder...**, **Edit / Move**, **Delete**).
+  - Hovering any **form** reveals **⋯** (**Edit**, **Entries**, **Move to folder...**, **Export**, **Move to Recycle Bin**).
+  - **Recycle Bin** sits beneath the forms (with an item-count badge when non-empty), followed by a divider and **Security**.
+- **Main area** - a **Create** button, an **Import** button, a **filter** box, and the forms table (`Name`, `Alias`, `Folder`, `Entries`, `Status`, `Actions`: Edit / Entries / Move / Export / Trash). Selecting a form opens it; users without edit rights jump straight to its **Entries**.
 
 ## Building your first form
 
@@ -51,9 +52,23 @@ The section uses a familiar two-pane layout:
 
 ![Form settings](../Image/Screenshots/form-settings.png)
 
-Your form is ready to [render on the front-end](rendering.md). Submissions land in the **Entries** view with search, date-range filters, paging and CSV export:
+Your form is ready to [render on the front-end](rendering.md). Submissions land in the **Entries** view with search, date-range filters, paging, and CSV/ZIP export:
 
 ![Entries](../Image/Screenshots/entries.png)
+
+## Folders & Recycle Bin
+
+Organize forms into multi-level folders (`v17.6.0+` / `v18.6.0+`):
+
+- **Create & nest folders:** click **+** on `Forms` -> **New Folder...**, or hover any folder -> **⋯** -> **New Subfolder...**.
+- **Move & reparent:** use **Move** (or **⋯** -> **Move to folder...**) on a form, or **Edit / Move** on a folder to rename it or change its parent folder.
+- **Delete a non-empty folder:** leaving **Also move all subfolders and forms inside to Recycle Bin** unchecked moves direct children up to the parent folder and removes the folder. Checking it soft-deletes the entire folder subtree into the Recycle Bin.
+
+![Delete Folder dialog](../Image/Screenshots/delete-folder.png)
+
+- **Recycle Bin (Trash):** soft-deleted folders and forms appear in **Recycle Bin** (`?view=trash`), where you can **Restore**, **Delete permanently**, or **Empty Recycle Bin**. Restoring a folder restores its subfolders and forms together; restoring a form whose original folder was deleted places it at the root. Soft-deleted forms cannot be submitted or served via public APIs, and uploaded files are removed only on permanent deletion.
+
+![Recycle Bin](../Image/Screenshots/recycle-bin.png)
 
 ## Copy / Paste (Groups, Columns, Fields)
 

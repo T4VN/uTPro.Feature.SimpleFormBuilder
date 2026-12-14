@@ -91,11 +91,9 @@ Files submitted through a `file` field are stored **outside `wwwroot`**, under
 - A `file` field marked **Sensitive Data** is encrypted like any other sensitive value; its
   download is denied (and the value masked as `*****`) for users without the *Sensitive Data*
   permission — mirroring the entry-list masking.
-- Uploads are written only after the submission validates and is stored. Files are removed
-  automatically when the entry or the form is deleted, and rolled back if the submission
-  fails or the form does not store entries — so there are no orphaned files.
-- The upload endpoint enforces the field's `accept` (extension) and `maxSize` (MB) settings
-  on the server, independent of any client-side checks.
+- Uploads are written only after the submission validates and is stored. Soft-deleting a form into the Recycle Bin keeps its files intact so restoring works; files are removed automatically when the entry or form is permanently deleted (or the Recycle Bin is emptied), and rolled back if the submission fails or the form does not store entries — so there are no orphaned files.
+- The upload endpoint enforces the field's `accept` (extensions and MIME wildcards such as `image/*` or `application/pdf`), `maxSize` (MB), and `maxFiles` (`multiple`) settings on the server, independent of any client-side checks.
+- A built-in dangerous-extension deny-list (executables, scripts, HTML, SVG, Razor/PHP) is always enforced, and magic-byte content verification (JPG, PNG, GIF, WEBP, PDF, ZIP/Office) plus null-byte checks for text files (TXT, CSV, JSON) reject spoofed file extensions.
 
 ### Storage location (`v2.3.1+`)
 

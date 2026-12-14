@@ -26,7 +26,7 @@ yourself, send:
 
 - `alias` — the form alias
 - `data` — a JSON string of the non-file field values
-- one part per file, named `file:{fieldName}` (e.g. `file:cv`)
+- one part per file, named `file:{fieldName}` (e.g. `file:cv`); when **Allow multiple files** (`multiple`) is enabled, send multiple parts with the same `file:{fieldName}` name
 
 ```http
 POST /api/utpro/simple-form/submit
@@ -68,10 +68,10 @@ These endpoints live on the **backoffice management API** and require a valid ba
 login (they are **not** anonymous). Sensitive file fields require the *Sensitive Data*
 permission — otherwise the file is treated as masked and denied.
 
-**Download a single uploaded file** (streams the stored file):
+**Download a single uploaded file** (streams the stored file; `index` is optional, zero-based, defaulting to `0` for multi-file fields):
 
 ```http
-GET /umbraco/management/api/v1/utpro/simple-form/entry-file?entryId={id}&fieldName={name}
+GET /umbraco/management/api/v1/utpro/simple-form/entry-file?entryId={id}&fieldName={name}&index=0
 ```
 
 **Export all matching entries as CSV** — single UTF-8 CSV (with BOM and spreadsheet formula-injection protection) across all filtered rows. Sensitive values are masked for users without the *Sensitive Data* permission:
@@ -95,6 +95,23 @@ Content-Type: application/json
 
 In the backoffice these are surfaced by the file download button on each entry and by the
 **Export → Export data (CSV)** and **Export → Export data + files (ZIP)** actions in the entries toolbar.
+
+### Folders & Recycle Bin management API (`v17.6.0+`)
+
+All folder and Recycle Bin endpoints live under `/umbraco/management/api/v1/utpro/simple-form` and use `POST`:
+
+| Route | Purpose | Required permission |
+|---|---|---|
+| `/folders` | List folders visible to the current user | `canEdit` or `canViewEntries` |
+| `/folder-save` | Create, rename, or reparent a folder | `canEdit` |
+| `/folder-delete` | Delete a folder (`deleteContents: false` promotes children; `true` soft-deletes subtree) | `canEdit` |
+| `/form-move` | Move a form to a folder or root | `canEdit` on that form |
+| `/trash` | List soft-deleted folders and forms | `canEdit` |
+| `/restore-form` | Restore a form from the Recycle Bin | `canEdit` |
+| `/restore-folder` | Restore a folder and its contents from the Recycle Bin | `canEdit` |
+| `/permanent-delete-form` | Permanently delete a form, its entries, and its uploaded files | `canEdit` |
+| `/permanent-delete-folder` | Permanently delete a folder subtree | `canEdit` |
+| `/empty-trash` | Permanently delete all items in the Recycle Bin | `canEdit` |
 
 ## Extending the submission pipeline (`IFormSubmissionHandler`) (`v2.3.0+`)
 
@@ -142,6 +159,29 @@ builder.Services.AddTransient<IFormSubmissionHandler, TurnstileSubmissionHandler
 A rate-limiting handler ships enabled by default (it runs first, `Order = int.MinValue`) and throttles the public submit endpoint per **IP + form alias**. Configure it under `uTPro:Feature:Form:RateLimit` — see [Security & Permissions → Rate limiting](security.md#rate-limiting--anti-spam-v230).
 
 > Behind a reverse proxy, per-IP limiting only works if the host resolves the real client IP. In uTPro, enable the `uTPro:ForwardedHeaders` section (see the uTPro Configurations doc).
+
+## Post-submit workflows (`IFormSubmittedHandler`) (`v17.6.0+`)
+
+After a submission validates and is persisted, the submit endpoint runs all registered `IFormSubmittedHandler` implementations ordered by `Order` (ascending). Errors in a post-submit handler are logged and do not fail the submission response.
+
+```csharp
+using uTPro.Feature.SimpleFormBuilder.Models;
+using uTPro.Feature.SimpleFormBuilder.Services;
+
+public sealed class WebhookSubmittedHandler : IFormSubmittedHandler
+{
+    public int Order => 200;
+
+    public Task HandleAsync(FormSubmittedContext context, CancellationToken ct)
+    {
+        // Send context.Form / context.Data to CRM, Slack, etc.
+        return Task.CompletedTask;
+    }
+}
+
+// Register in DI
+builder.Services.AddScoped<IFormSubmittedHandler, WebhookSubmittedHandler>();
+```
 
 ## Import / Export
 
